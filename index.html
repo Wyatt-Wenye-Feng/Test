@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDIO — We Build the Unreasonable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Editorial+New:ital@0;1&family=Neue+Montreal:wght@300;400;500&display=swap" rel="stylesheet">
+<!-- Fallback elegant fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0a0a08;
+    --paper: #f4f1eb;
+    --accent: #c8b89a;
+    --muted: #6b6860;
+    --bright: #e8e3da;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Outfit', system-ui, sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--bright);
+    font-family: var(--sans);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s var(--ease), opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(200, 184, 154, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease), opacity 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  body:hover .cursor { opacity: 1; }
+  body.cursor-hover .cursor-ring { width: 60px; height: 60px; opacity: 0.5; }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 3rem;
+    mix-blend-mode: difference;
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bright);
+    text-decoration: none;
+    font-style: italic;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bright);
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 3rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 30%, #1a160f 0%, var(--ink) 70%);
+    z-index: 0;
+  }
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 256px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero-year {
+    position: absolute;
+    top: 50%;
+    right: 3rem;
+    transform: translateY(-50%) rotate(90deg);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    z-index: 2;
+  }
+  .hero-scroll-line {
+    position: absolute;
+    bottom: 5rem;
+    left: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    z-index: 2;
+  }
+  .hero-scroll-line::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+  }
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s var(--ease) 0.2s forwards;
+  }
+  .hero-headline {
+    font-family: var(--serif);
+    font-size: clamp(4rem, 10vw, 11rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--bright);
+    opacity: 0;
+    transform: translateY(40px);
+    animation: fadeUp 1.2s var(--ease) 0.4s forwards;
+  }
+  .hero-headline em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    margin-top: 3rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 6rem;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s var(--ease) 0.8s forwards;
+  }
+  .hero-desc {
+    max-width: 380px;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bright);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200,184,154,0.3);
+    padding-bottom: 0.5rem;
+    transition: border-color 0.3s, gap 0.3s var(--ease);
+    white-space: nowrap;
+    align-self: flex-end;
+  }
+  .hero-cta:hover { border-color: var(--accent); gap: 1.5rem; }
+  .hero-cta span { font-size: 1rem; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section base */
+  section { padding: 8rem 3rem; }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 1.5rem 0;
+    background: rgba(255,255,255,0.015);
+  }
+  .marquee-inner {
+    display: flex;
+    gap: 4rem;
+    width: max-content;
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-item {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+  }
+  .marquee-item::after {
+    content: '✦';
+    font-size: 0.6rem;
+    color: var(--accent);
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Work section */
+  .work-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--bright);
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+  .section-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: color 0.3s;
+    padding-bottom: 4rem;
+  }
+  .section-link:hover { color: var(--bright); }
+  .section-link::after { content: '→'; }
+
+  /* Project grid */
+  .project-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .project-item {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    background: #111;
+    cursor: none;
+  }
+  .project-item:first-child {
+    grid-column: span 2;
+    aspect-ratio: 16/7;
+  }
+  .project-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease), filter 0.5s;
+    filter: saturate(0.7) brightness(0.85);
+  }
+  .project-item:hover .project-thumb {
+    transform: scale(1.04);
+    filter: saturate(1) brightness(0.95);
+  }
+  .project-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2.5rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    transform: translateY(8px);
+    transition: transform 0.4s var(--ease);
+  }
+  .project-item:hover .project-info { transform: translateY(0); }
+  .project-name {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--bright);
+  }
+  .project-category {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 0.3rem;
+  }
+  .project-arrow {
+    font-size: 1.2rem;
+    color: var(--bright);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.3s, transform 0.4s var(--ease);
+  }
+  .project-item:hover .project-arrow { opacity: 1; transform: translateX(0); }
+
+  /* Placeholder project backgrounds */
+  .p1 { background: linear-gradient(135deg, #1a1208 0%, #2d1f0e 50%, #0f0c07 100%); }
+  .p2 { background: linear-gradient(135deg, #0c0f18 0%, #101828 100%); }
+  .p3 { background: linear-gradient(135deg, #0e1410 0%, #182018 100%); }
+
+  .project-abstract {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.8s var(--ease);
+  }
+  .project-item:hover .project-abstract { transform: scale(1.04); }
+
+  /* About */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+  .about-number {
+    font-family: var(--serif);
+    font-size: clamp(6rem, 14vw, 15rem);
+    font-weight: 300;
+    line-height: 1;
+    color: rgba(200,184,154,0.08);
+    margin-bottom: -2rem;
+  }
+  .about-body {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .about-body strong { color: var(--bright); font-weight: 400; }
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--bright);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Services */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .service-item {
+    padding: 3rem;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.4s;
+  }
+  .service-item:last-child { border-right: none; }
+  .service-item:hover { background: rgba(200,184,154,0.03); }
+  .service-num {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 2rem;
+  }
+  .service-name {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--bright);
+    margin-bottom: 1.5rem;
+  }
+  .service-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  /* Contact / CTA */
+  .cta-section {
+    text-align: center;
+    padding: 12rem 3rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-bg-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--serif);
+    font-size: clamp(8rem, 20vw, 22rem);
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255,255,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  .cta-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .cta-headline {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 7vw, 7rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--bright);
+    position: relative;
+    margin-bottom: 3rem;
+  }
+  .cta-headline em { font-style: italic; color: var(--accent); }
+  .cta-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--bright);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200,184,154,0.2);
+    padding-bottom: 0.5rem;
+    transition: border-color 0.3s, color 0.3s;
+    position: relative;
+  }
+  .cta-email:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Footer */
+  footer {
+    padding: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-copy {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--bright); }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .hero { padding: 0 1.5rem 4rem; }
+    .hero-sub { flex-direction: column; gap: 2rem; }
+    .project-grid { grid-template-columns: 1fr; }
+    .project-item:first-child { grid-column: span 1; aspect-ratio: 4/3; }
+    .about { grid-template-columns: 1fr; gap: 3rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+    .hero-year { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Studio</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#about">Studio</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-year">Est. 2020</div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Creative Direction &amp; Digital Craft</p>
+    <h1 class="hero-headline">
+      We make<br>
+      things that<br>
+      <em>matter.</em>
+    </h1>
+    <div class="hero-sub">
+      <p class="hero-desc">
+        A boutique studio at the intersection of strategy, design, and technology. We partner with ambitious brands to build work that endures.
+      </p>
+      <a href="#work" class="hero-cta">
+        View Selected Work <span>→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span class="marquee-item">Brand Identity</span>
+    <span class="marquee-item">Web Experiences</span>
+    <span class="marquee-item">Digital Strategy</span>
+    <span class="marquee-item">Motion Design</span>
+    <span class="marquee-item">Campaign Direction</span>
+    <span class="marquee-item">Brand Identity</span>
+    <span class="marquee-item">Web Experiences</span>
+    <span class="marquee-item">Digital Strategy</span>
+    <span class="marquee-item">Motion Design</span>
+    <span class="marquee-item">Campaign Direction</span>
+  </div>
+</div>
+
+<!-- WORK -->
+<section id="work">
+  <div class="work-header reveal">
+    <div>
+      <p class="section-label">Selected Work</p>
+      <h2 class="section-title">Recent<br><em>Projects</em></h2>
+    </div>
+    <a href="#" class="section-link">All projects</a>
+  </div>
+
+  <div class="project-grid reveal">
+    <!-- Project 1 — featured -->
+    <div class="project-item">
+      <div class="p1 project-abstract">
+        <svg width="100%" height="100%" viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="g1" cx="60%" cy="40%">
+              <stop offset="0%" stop-color="#c8b89a" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#0a0a08" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="900" height="400" fill="#1a130a"/>
+          <ellipse cx="540" cy="160" rx="320" ry="200" fill="url(#g1)"/>
+          <circle cx="540" cy="160" r="80" fill="none" stroke="#c8b89a" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="540" cy="160" r="140" fill="none" stroke="#c8b89a" stroke-width="0.5" opacity="0.2"/>
+          <circle cx="540" cy="160" r="200" fill="none" stroke="#c8b89a" stroke-width="0.5" opacity="0.1"/>
+          <line x1="200" y1="160" x2="880" y2="160" stroke="#c8b89a" stroke-width="0.4" opacity="0.15"/>
+          <line x1="540" y1="20" x2="540" y2="380" stroke="#c8b89a" stroke-width="0.4" opacity="0.15"/>
+          <text x="80" y="340" font-family="Georgia,serif" font-size="60" fill="#c8b89a" opacity="0.06" font-style="italic">Aurum</text>
+        </svg>
+      </div>
+      <div class="project-info">
+        <div>
+          <div class="project-name">Aurum — Brand Identity</div>
+          <div class="project-category">Luxury / Identity / Art Direction</div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project-item">
+      <div class="p2 project-abstract">
+        <svg width="100%" height="100%" viewBox="0 0 440 330" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <rect width="440" height="330" fill="#0c0f18"/>
+          <rect x="60" y="60" width="320" height="210" fill="none" stroke="#4a6fa5" stroke-width="0.5" opacity="0.4"/>
+          <rect x="80" y="80" width="280" height="170" fill="none" stroke="#4a6fa5" stroke-width="0.3" opacity="0.25"/>
+          <line x1="0" y1="165" x2="440" y2="165" stroke="#4a6fa5" stroke-width="0.4" opacity="0.2"/>
+          <circle cx="220" cy="165" r="30" fill="none" stroke="#4a6fa5" stroke-width="0.5" opacity="0.5"/>
+          <circle cx="220" cy="165" r="5" fill="#4a6fa5" opacity="0.6"/>
+          <text x="40" y="290" font-family="Georgia,serif" font-size="48" fill="#4a6fa5" opacity="0.05" font-style="italic">Vela</text>
+        </svg>
+      </div>
+      <div class="project-info">
+        <div>
+          <div class="project-name">Vela — Digital Platform</div>
+          <div class="project-category">Fintech / UX / Development</div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project-item">
+      <div class="p3 project-abstract">
+        <svg width="100%" height="100%" viewBox="0 0 440 330" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <rect width="440" height="330" fill="#0e1410"/>
+          <polygon points="220,40 380,280 60,280" fill="none" stroke="#5a8a5a" stroke-width="0.5" opacity="0.35"/>
+          <polygon points="220,80 340,260 100,260" fill="none" stroke="#5a8a5a" stroke-width="0.4" opacity="0.25"/>
+          <polygon points="220,120 300,240 140,240" fill="none" stroke="#5a8a5a" stroke-width="0.3" opacity="0.2"/>
+          <circle cx="220" cy="175" r="25" fill="#1a3020" stroke="#5a8a5a" stroke-width="0.5" opacity="0.6"/>
+          <text x="40" y="310" font-family="Georgia,serif" font-size="48" fill="#5a8a5a" opacity="0.05" font-style="italic">Terra</text>
+        </svg>
+      </div>
+      <div class="project-info">
+        <div>
+          <div class="project-name">Terra — Campaign</div>
+          <div class="project-category">Sustainability / Creative Direction</div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="border-top: 1px solid rgba(255,255,255,0.06);">
+  <div class="about">
+    <div>
+      <div class="about-number reveal">07</div>
+      <div class="reveal" style="transition-delay: 0.1s;">
+        <p class="section-label">About the Studio</p>
+        <h2 class="section-title">Independent.<br><em>Intentional.</em></h2>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay: 0.2s;">
+      <p class="about-body">
+        We are a small studio with a large appetite for meaningful work. Since 2020, we have partnered with founders, cultural institutions, and growing companies to <strong>translate ambition into form</strong>.
+        <br><br>
+        We don't take on many projects — we take on the right ones. Every engagement is led by our founding team, never passed off to juniors or automated pipelines.
+        <br><br>
+        Our work lives at the intersection of <strong>craft and clarity</strong> — beautiful, purposeful, and built to last.
+      </p>
+      <div class="stats">
+        <div>
+          <div class="stat-num">48+</div>
+          <div class="stat-label">Projects completed</div>
+        </div>
+        <div>
+          <div class="stat-num">12</div>
+          <div class="stat-label">Awards won</div>
+        </div>
+        <div>
+          <div class="stat-num">7</div>
+          <div class="stat-label">Years active</div>
+        </div>
+        <div>
+          <div class="stat-num">94%</div>
+          <div class="stat-label">Clients return</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="border-top: 1px solid rgba(255,255,255,0.06);">
+  <div class="reveal" style="margin-bottom: 4rem;">
+    <p class="section-label">What we do</p>
+    <h2 class="section-title">Our <em>Services</em></h2>
+  </div>
+  <div class="services-grid reveal" style="transition-delay: 0.15s;">
+    <div class="service-item">
+      <div class="service-num">01</div>
+      <h3 class="service-name">Brand &amp;<br>Identity</h3>
+      <p class="service-desc">Strategy, naming, visual identity, brand systems, and guidelines that scale across every touchpoint.</p>
+    </div>
+    <div class="service-item">
+      <div class="service-num">02</div>
+      <h3 class="service-name">Digital<br>Experience</h3>
+      <p class="service-desc">Websites, platforms, and interactive experiences built with precision — from concept through launch.</p>
+    </div>
+    <div class="service-item">
+      <div class="service-num">03</div>
+      <h3 class="service-name">Creative<br>Direction</h3>
+      <p class="service-desc">Campaign concepts, art direction, photography, motion design, and content strategy for ambitious brands.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contact" class="cta-section">
+  <div class="cta-bg-text">Hello.</div>
+  <p class="cta-label reveal">Let's talk</p>
+  <h2 class="cta-headline reveal" style="transition-delay: 0.1s;">
+    Have a project<br>in <em>mind?</em>
+  </h2>
+  <a href="mailto:hello@yourstudio.com" class="cta-email reveal" style="transition-delay: 0.2s;">
+    hello@yourstudio.com →
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-copy">© 2026 Studio. All rights reserved.</p>
+  <ul class="footer-links">
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">LinkedIn</a></li>
+    <li><a href="#">Dribbble</a></li>
+  </ul>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+  document.querySelectorAll('a, button, .project-item').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Nav scroll opacity
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY > 60;
+    document.querySelector('nav').style.opacity = scrolled ? '1' : '1';
+  });
+</script>
+</body>
+</html>
